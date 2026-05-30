@@ -1,0 +1,41 @@
+#include <Wire.h>
+#include <LiquidCrystal_I2C.h>
+
+LiquidCrystal_I2C lcd(0x27, 16, 2);
+
+// Add MANY spaces at end for smooth transition
+String topMessage = ">>> Hello World! <<<                    ";
+String bottomMessage = ">>> Arduino Nano I2C <<<               ";
+
+int topPos = 0;
+int bottomPos = bottomMessage.length() - 16;
+
+void setup() {
+  
+  Wire.begin();
+  Wire.setClock(100000); // Slow down to 100kHz (standard speed)
+  lcd.init();
+  lcd.backlight();
+}
+
+void loop() {
+  //lcd.clear();
+  
+  // Top: Left to Right scrolling
+  lcd.setCursor(0, 0);
+  for(int i = 0; i < 16; i++) {
+    int charPos = (topPos + i) % topMessage.length();
+    lcd.print(topMessage[charPos]);
+  }
+  topPos = (topPos + 1) % topMessage.length();
+  
+  // Bottom: Right to Left scrolling  
+  lcd.setCursor(0, 1);
+  for(int i = 0; i < 16; i++) {
+    int charPos = (bottomPos + i) % bottomMessage.length();
+    lcd.print(bottomMessage[charPos]);
+  }
+  bottomPos = (bottomPos - 1 + bottomMessage.length()) % bottomMessage.length();
+  
+  delay(600);  // Adjust speed
+}
